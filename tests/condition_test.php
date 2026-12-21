@@ -43,11 +43,12 @@ final class condition_test extends \advanced_testcase {
      * @param bool $completion Whether completion is enabled in the course
      */
     private function create_course(bool $completion = true): void {
+        global $DB;
         $this->resetAfterTest();
         set_config('enablecompletion', 1);
         set_config('enableavailability', 1);
         $generator = $this->getDataGenerator();
-        $this->course = $generator->create_course(['enablecompletion' => (int) $completion]);
+        $this->course = $generator->create_course(['enablecompletion' => 1]);
         for ($i = 0; $i < 4; $i++) {
             $this->tracked[] = $generator->create_module('page', [
                 'course' => $this->course->id,
@@ -55,6 +56,11 @@ final class condition_test extends \advanced_testcase {
             ]);
         }
         $this->restricted = $generator->create_module('page', ['course' => $this->course->id]);
+        if (!$completion) {
+            // Disabled after the modules are created: the generator warns about tracked modules in such a course.
+            $DB->set_field('course', 'enablecompletion', 0, ['id' => $this->course->id]);
+            rebuild_course_cache($this->course->id, true);
+        }
         $this->student = $generator->create_and_enrol($this->course, 'student');
         $this->setUser($this->student);
     }
