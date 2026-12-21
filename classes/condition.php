@@ -26,8 +26,6 @@ namespace availability_courseprogress;
 
 use core_availability\info;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Activity completion condition.
  *
@@ -44,10 +42,17 @@ class condition extends \core_availability\condition {
     /**
      * Constructor.
      *
+     * The form saves the value as a string ("70"), so numeric strings are accepted.
+     *
      * @param \stdClass $structure Data structure from JSON decode
+     * @throws \coding_exception If the value is missing or out of the 0 to 100 range
      */
     public function __construct($structure) {
-        $this->courseprogress = $structure->courseprogress;
+        $value = $structure->courseprogress ?? null;
+        if (!is_numeric($value) || (int) $value != $value || $value < 0 || $value > 100) {
+            throw new \coding_exception('Missing or invalid ->courseprogress for courseprogress condition');
+        }
+        $this->courseprogress = (int) $value;
     }
 
     /**
@@ -83,29 +88,20 @@ class condition extends \core_availability\condition {
         $progresspercentage = $this->get_course_progress_percentage($course, $userid);
 
         if ($progresspercentage === false) {
+            // Completion disabled in the course: the condition can never be met, nor its negation.
             return false;
         }
 
-        if ($not) {
-            if ($progresspercentage == $this->courseprogress) {
-                return false;
-            }
+        $allow = $progresspercentage >= $this->courseprogress;
 
-            return true;
-        }
-
-        if ($progresspercentage >= $this->courseprogress) {
-            return true;
-        }
-
-        return false;
+        return $not ? !$allow : $allow;
     }
 
     /**
      * Obtains the course progress percentage
      *
-     * @param $course
-     * @param $userid
+     * @param \stdClass $course Course
+     * @param int $userid User id
      *
      * @return bool|float|int|null
      */
@@ -170,7 +166,19 @@ class condition extends \core_availability\condition {
      * @return string Text representation of parameters
      */
     protected function get_debug_string() {
-        return gmdate('Y-m-d H:i:s');
+        return '>= ' . $this->courseprogress . '%';
+    }
+
+    /**
+     * Returns a JSON object which corresponds to a condition of this type.
+     *
+     * Intended for unit testing, as normally the JSON values are constructed by JavaScript code.
+     *
+     * @param int $courseprogress Minimum course progress, from 0 to 100
+     * @return \stdClass Object representing condition
+     */
+    public static function get_json(int $courseprogress): \stdClass {
+        return (object) ['type' => 'courseprogress', 'courseprogress' => $courseprogress];
     }
 
     /**
@@ -179,6 +187,6 @@ class condition extends \core_availability\condition {
      * @return \stdClass Structure object (ready to be made into JSON format)
      */
     public function save() {
-        return (object)['type' => 'courseprogress', 'courseprogress' => $this->courseprogress];
+        return (object) ['type' => 'courseprogress', 'courseprogress' => $this->courseprogress];
     }
 }

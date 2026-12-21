@@ -22,11 +22,11 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-$string['pluginname'] = 'Restrição por progresso no curso';
-$string['title'] = 'Progresso no curso';
 $string['description'] = 'Exige que os estudantes tenham concluído um percentual do curso.';
 $string['fieldlabel'] = 'Progresso no curso: ';
-$string['validnumber'] = 'Você precisa adicionar um número maior que 0 e menor ou igual a 100.';
+$string['pluginname'] = 'Restrição por progresso no curso';
+$string['privacy:metadata'] = 'O plugin de restrição por progresso no curso não guarda dados pessoais.';
 $string['requires_finish'] = 'você precisa concluir pelo menos <strong>{$a}%</strong> do curso';
 $string['requires_notfinish'] = 'você não deve concluir <strong>{$a}%</strong> do curso';
-$string['privacy:metadata'] = 'O plugin de restrição por progresso no curso não guarda dados pessoais.';
+$string['title'] = 'Progresso no curso';
+$string['validnumber'] = 'Você precisa adicionar um número maior que 0 e menor ou igual a 100.';
